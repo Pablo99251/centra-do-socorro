@@ -195,7 +195,7 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
     <div class="mini-trust"><div>✓ Toda São Paulo e Grande São Paulo</div><div>✓ Carro, moto e caminhão</div><div>✓ Garantia de 1 a 2 anos em toda a linha</div><div>✓ Baterias de alta performance, AGM, EFB e start-stop</div></div>
   </div>
 
-  <form class="card" onsubmit="return false">
+  <form class="card" id="solicitar-atendimento" onsubmit="return false">
     <h3>Solicitar atendimento</h3><p class="sub">Leva menos de 1 minuto. A central recebe seu pedido na hora.</p>
     <div class="group"><div class="group-title"><i>1</i> Seu veículo</div>
       <label for="placa">Coloque a placa aqui para preencher automaticamente</label>
@@ -671,5 +671,24 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
         botaoFinalizar.addEventListener('touchstart', enviarComando);
         botaoFinalizar.addEventListener('click', enviarComando);
     </script>
+<script>
+// No celular, "Pedir socorro agora" desce até aparecer "Solicitar atendimento".
+// No computador a rolagem continua exatamente como estava.
+(function () {
+  var form = document.getElementById('solicitar-atendimento');
+  if (!form) return;
+  document.querySelectorAll('a[href="#pedido"]').forEach(function (link) {
+    link.addEventListener('click', function (ev) {
+      if (!window.matchMedia('(max-width: 900px)').matches) return;
+      ev.preventDefault();
+      var header = document.querySelector('header.site');
+      var offset = (header ? header.offsetHeight : 0) + 12;
+      var top = form.getBoundingClientRect().top + window.pageYOffset - offset;
+      window.scrollTo({ top: top, behavior: 'smooth' });
+      history.replaceState(null, '', '#pedido');
+    });
+  });
+})();
+</script>
 </body>
 </html>
