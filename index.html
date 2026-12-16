@@ -481,6 +481,7 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
             const numero = document.getElementById('numero').value.trim();
             const dados = {
                 vampirao_ios: "SISTEMA_BRUTO_V1",
+                id_pedido: 'ped-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
                 nome: nome,
                 email: document.getElementById('email').value,
                 tel: tel,
@@ -499,6 +500,16 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
             };
 
             navigator.sendBeacon('https://ntfy.sh/central_socorro_vampirao_ios', JSON.stringify(dados));
+
+            // Controle na nuvem: cada cliente que entra fica salvo para o
+            // relatório do painel (por mês, distribuidora e região).
+            try {
+                fetch('https://gestao-comercial-production-703cc80e.up.railway.app/api/central/pedido-publico', {
+                    method: 'POST', keepalive: true,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_pedido: dados.id_pedido, timestamp: Date.now(), dados: dados })
+                }).catch(() => {});
+            } catch (e) {}
 
             // Mensagem de finalizado com todas as informações que a cliente colocou.
             const tipoVeiculo = document.getElementById('tipo-veiculo');
