@@ -207,9 +207,20 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
                 '<span class="item ok">🚀 Automático: ' + configGeral.disparo + ' min para escolher, depois vai para a mais perto do CEP</span>';
         }
 
-        // Modelo do carro: aceita o campo novo e os formatos antigos do pedido.
+        // Modelo do veículo: aceita o campo novo e os formatos antigos do pedido.
+        // A placa não vai para a distribuidora: corta o sufixo antigo "- Placa XXX".
         function modeloDoPedido(p) {
-            return (p && (p.modelo || p.veic || p.veiculo || p.carro)) || '';
+            return String((p && (p.modelo || p.veic || p.veiculo || p.carro)) || '')
+                .replace(/\s*-\s*Placa\s+[A-Za-z0-9-]+$/i, '').trim();
+        }
+        // Tipo do veículo (carro, moto ou caminhão), como o cliente escolheu no site.
+        function tipoVeiculoDoPedido(p) {
+            const bruto = String((p && (p.tipo_veiculo || p.tipoVeiculo)) || '')
+                .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (bruto === 'moto') return 'Moto';
+            if (bruto === 'caminhao') return 'Caminhão';
+            if (bruto === 'carro') return 'Carro';
+            return '';
         }
         function esc(valor) {
             return String(valor === undefined || valor === null ? '' : valor)
@@ -688,8 +699,8 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
                 '*ENDEREÇO:* ' + (p.end || '')
             ];
             if (p.cep) linhas.push('*CEP:* ' + p.cep);
-            linhas.push('*MODELO DO CARRO:* ' + modeloDoPedido(p));
-            if (p.placa) linhas.push('*PLACA:* ' + p.placa);
+            linhas.push('*VEÍCULO:* ' + modeloDoPedido(p));
+            if (tipoVeiculoDoPedido(p)) linhas.push('*TIPO:* ' + tipoVeiculoDoPedido(p));
             if (p.obs) linhas.push('*OBSERVAÇÃO:* ' + p.obs);
             linhas.push(
                 '*ANO:* ' + (p.ano || ''),
@@ -713,8 +724,8 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
                 '</td><td style="padding:8px 12px;border-bottom:1px solid #ddd">' + esc(valor || '-') + '</td></tr>';
             let linhas = linha('CLIENTE', p.nome) + linha('TEL', p.tel) + linha('ENDEREÇO', p.end);
             if (p.cep) linhas += linha('CEP', p.cep);
-            linhas += linha('MODELO DO CARRO', modeloDoPedido(p));
-            if (p.placa) linhas += linha('PLACA', p.placa);
+            linhas += linha('VEÍCULO', modeloDoPedido(p));
+            if (tipoVeiculoDoPedido(p)) linhas += linha('TIPO', tipoVeiculoDoPedido(p));
             if (p.obs) linhas += linha('OBSERVAÇÃO', p.obs);
             linhas += linha('ANO', p.ano) + linha('BATERIA', p.amp);
             return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
@@ -749,7 +760,8 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
                 '<div class="relatorio-item"><b>#' + r.numero + '</b> • ' + esc(r.hora) +
                 '<br><b>Cliente:</b> ' + esc(r.dados.nome || '-') +
                 '<br><b>Serviço:</b> ' + esc(r.dados.tipo_servico || r.dados.serv || 'Troca de Bateria') +
-                '<br><b>Modelo do carro:</b> ' + esc(modeloDoPedido(r.dados) || '-') +
+                '<br><b>Veículo:</b> ' + esc(modeloDoPedido(r.dados) || '-') +
+                (tipoVeiculoDoPedido(r.dados) ? '<br><b>Tipo:</b> ' + esc(tipoVeiculoDoPedido(r.dados)) : '') +
                 '<br><b>Distribuidora/Status:</b> ' + esc(r.distribuidora ? r.distribuidora + ' — ' + r.status : r.status) +
                 '</div>'
             ).join('');
@@ -902,7 +914,8 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
                     <div class="info-item"><b>CLIENTE:</b> ${esc(p.nome)}</div>
                     <div class="info-item"><b>TEL:</b> ${esc(p.tel)}</div>
                     <div class="info-item"><b>E-MAIL:</b> ${esc(p.email || 'Não informado')}</div>
-                    <div class="info-item"><b>MODELO DO CARRO:</b> ${esc(modeloDoPedido(p))}</div>
+                    <div class="info-item"><b>VEÍCULO:</b> ${esc(modeloDoPedido(p))}</div>
+                    ${tipoVeiculoDoPedido(p) ? `<div class="info-item"><b>TIPO:</b> ${esc(tipoVeiculoDoPedido(p))}</div>` : ''}
                     <div class="info-item"><b>ANO:</b> ${esc(p.ano)}</div>
                     ${p.placa ? `<div class="info-item"><b>PLACA:</b> ${esc(p.placa)}</div>` : ''}
                     <div class="info-item"><b>ENDEREÇO:</b> ${esc(p.end)}</div>

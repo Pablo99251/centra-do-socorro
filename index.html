@@ -492,7 +492,8 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
                 serv: document.getElementById('servico-tipo').value,
                 modelo: document.getElementById('veiculo').value,
                 placa: normalizarPlaca(document.getElementById('placa').value),
-                veic: document.getElementById('veiculo').value + (normalizarPlaca(document.getElementById('placa').value) ? ' - Placa ' + normalizarPlaca(document.getElementById('placa').value) : ''),
+                tipo_veiculo: document.getElementById('tipo-veiculo').value,
+                veic: document.getElementById('veiculo').value,
                 ano: document.getElementById('ano-veiculo').value,
                 amp: document.getElementById('amperagem').value
             };
