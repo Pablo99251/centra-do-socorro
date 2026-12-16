@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /painel
+Disallow: /painel.html
+
+Sitemap: https://centraldosocorrosos.com.br/sitemap.xml
