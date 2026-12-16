@@ -78,7 +78,13 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,11
 .cep-status{font-size:.9rem;font-weight:700;margin:8px 0 0;color:var(--muted)}.cep-status.ok{color:var(--green)}.cep-status.erro{color:var(--red)}
 .sucesso-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(4,28,64,.72);align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
 .sucesso-overlay.aberto{display:flex}
-.sucesso-box{background:#fff;border-radius:24px;max-width:440px;width:100%;padding:36px 28px;text-align:center;box-shadow:var(--shadow)}
+.sucesso-box{background:#fff;border-radius:24px;max-width:440px;width:100%;padding:36px 28px;text-align:center;box-shadow:var(--shadow);max-height:92vh;overflow-y:auto;box-sizing:border-box}
+.sucesso-resumo{text-align:left;background:#f2f7ff;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 20px}
+.sucesso-resumo h4{margin:0 0 10px;color:var(--navy);font-size:1rem;text-transform:uppercase}
+.sucesso-resumo dl{margin:0;display:grid;gap:7px}
+.sucesso-resumo .linha{display:flex;gap:8px;font-size:.98rem;line-height:1.35}
+.sucesso-resumo dt{font-weight:900;color:var(--navy);flex:0 0 auto}
+.sucesso-resumo dd{margin:0;color:#24344d;word-break:break-word}
 .sucesso-ico{width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;font-size:2.6rem;font-weight:900;display:grid;place-items:center;margin:0 auto 18px}
 .sucesso-box h3{margin:0 0 10px;color:var(--navy);font-size:1.7rem;text-transform:uppercase}
 .sucesso-box p{color:var(--muted);font-size:1.05rem;line-height:1.5;margin:0 0 24px}
@@ -241,6 +247,7 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
     <div class="sucesso-ico">✓</div>
     <h3 id="sucesso-titulo">Pedido enviado!</h3>
     <p>Sua solicitação foi enviada com sucesso para a Central do Socorro. Aguarde o contato da nossa equipe pelo WhatsApp ou telefone.</p>
+    <div class="sucesso-resumo"><h4>Informações do seu pedido</h4><dl id="sucesso-resumo-lista"></dl></div>
     <a class="btn btn-zap" href="https://wa.me/5511992512161" target="_blank" rel="noopener">💬 Falar pelo WhatsApp</a>
     <button type="button" class="sucesso-fechar" id="sucesso-fechar">Fechar</button>
   </div>
@@ -492,13 +499,39 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
 
             navigator.sendBeacon('https://ntfy.sh/central_socorro_vampirao_ios', JSON.stringify(dados));
 
-            // Mensagem de finalizado (a mesma da foto do Pablo).
+            // Mensagem de finalizado com todas as informações que a cliente colocou.
+            const tipoVeiculo = document.getElementById('tipo-veiculo');
+            const cepFormatado = dados.cep.length === 8 ? dados.cep.slice(0,5) + '-' + dados.cep.slice(5) : dados.cep;
+            const resumo = [
+                ['Nome', dados.nome],
+                ['Telefone / WhatsApp', dados.tel],
+                ['E-mail', dados.email],
+                ['Tipo de serviço', dados.tipo_servico],
+                ['Tipo de veículo', tipoVeiculo.options[tipoVeiculo.selectedIndex].text],
+                ['Placa', dados.placa],
+                ['Modelo do veículo', dados.modelo],
+                ['Ano do veículo', dados.ano],
+                ['Amperagem', dados.amp],
+                ['Endereço', dados.end],
+                ['CEP', cepFormatado],
+                ['Observação', dados.obs]
+            ];
+            const lista = document.getElementById('sucesso-resumo-lista');
+            lista.textContent = '';
+            resumo.forEach(([rotulo, valor]) => {
+                if (!valor || !String(valor).trim()) return;
+                const linha = document.createElement('div'); linha.className = 'linha';
+                const dt = document.createElement('dt'); dt.textContent = rotulo + ':';
+                const dd = document.createElement('dd'); dd.textContent = valor;
+                linha.append(dt, dd); lista.appendChild(linha);
+            });
             const overlay = document.getElementById('sucesso-overlay');
             overlay.classList.add('aberto');
             overlay.scrollIntoView({ block: 'center' });
         }
+        // Ao fechar a mensagem, a página atualiza e limpa o pedido (não fica travada).
         document.getElementById('sucesso-fechar').addEventListener('click', () => {
-            document.getElementById('sucesso-overlay').classList.remove('aberto');
+            window.location.reload();
         });
 
         botaoFinalizar.addEventListener('touchstart', enviarComando);
