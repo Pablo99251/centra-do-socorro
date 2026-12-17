@@ -594,6 +594,7 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
                 return;
             }
             pedidoEnviado = true;
+            if (window.registrarEventoCentral) registrarEventoCentral('pedido_finalizado');
 
             botaoFinalizar.className = "btn-finalizar cor-azul";
             botaoFinalizar.innerText = "PEDIDO REALIZADO";
@@ -687,6 +688,45 @@ footer .logo-name{color:#fff}footer .logo-sub{color:#9db9e8}.copy{border-top:1px
       window.scrollTo({ top: top, behavior: 'smooth' });
       history.replaceState(null, '', '#pedido');
     });
+  });
+})();
+</script>
+
+<script>
+// Contagem anônima de acessos e cliques do site (para a tela
+// "Acessos ao site" nas CONFIGS do painel). Não envia nome, telefone,
+// placa nem endereço: só o tipo do evento e um código aleatório do
+// navegador, para estimar visitantes únicos. Se falhar, o site segue
+// funcionando igual.
+(function () {
+  if (navigator.doNotTrack === '1') return;
+  var visitante = '';
+  try {
+    visitante = localStorage.getItem('central_visitante_anonimo') || '';
+    if (!visitante) {
+      visitante = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
+      localStorage.setItem('central_visitante_anonimo', visitante);
+    }
+  } catch (e) {}
+  window.registrarEventoCentral = function (tipo) {
+    try {
+      fetch('https://gestao-comercial-production-703cc80e.up.railway.app/api/central/evento-publico', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo: tipo, visitante: visitante })
+      }).catch(function () {});
+    } catch (e) {}
+  };
+  registrarEventoCentral('visita');
+  document.addEventListener('click', function (ev) {
+    var link = ev.target.closest ? ev.target.closest('a') : null;
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    if (href === '#pedido') registrarEventoCentral('clique_pedir');
+    else if (href.indexOf('https://wa.me/') === 0) registrarEventoCentral('clique_whatsapp');
+    else if (href.indexOf('tel:') === 0) registrarEventoCentral('clique_ligar');
   });
 })();
 </script>

@@ -1,4 +1,4 @@
-const CACHE = 'central-adm-v3';
+const CACHE = 'central-adm-v4';
 const ARQUIVOS = ['painel.html', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

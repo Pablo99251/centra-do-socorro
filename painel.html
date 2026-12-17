@@ -94,6 +94,17 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
 .relatorio-item b{color:var(--navy)}
 .relatorio-tabela{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:.92rem}.relatorio-tabela th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px}.relatorio-tabela td{padding:7px 10px;border-bottom:1px solid var(--line)}.relatorio-tabela td:last-child,.relatorio-tabela th:last-child{text-align:right;font-weight:800}.relatorio-resumo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.relatorio-resumo div{flex:1;min-width:130px;background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.relatorio-resumo b{display:block;font-size:1.5rem;color:var(--navy)}.relatorio-resumo span{font-size:.8rem;color:var(--muted);font-weight:700}
 .relatorio-vazio{color:var(--muted);font-weight:700;text-align:center;padding:22px 10px}
+
+#modalAcessos{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:24px;border-radius:20px;border-top:6px solid var(--yellow);z-index:100;width:92%;max-width:560px;box-shadow:0 30px 70px rgba(0,0,0,.35);max-height:88vh;overflow:auto;box-sizing:border-box}
+#modalAcessos h3{color:var(--navy);margin:0 0 6px;font-size:1.3rem}
+#modalAcessos .sub{color:var(--muted);margin:0 0 14px;font-size:.92rem;line-height:1.5}
+.acessos-periodo{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:#fbfdff}
+.acessos-periodo h4{color:var(--navy);margin:0 0 10px;font-size:1rem}
+.acessos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acessos-grid div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;min-width:0}
+.acessos-grid b{display:block;font-size:1.35rem;color:var(--navy);line-height:1.15}
+.acessos-grid span{font-size:.72rem;color:var(--muted);font-weight:700;line-height:1.25;display:block}
+@media(max-width:420px){.acessos-grid{grid-template-columns:repeat(2,1fr)}#modalAcessos{padding:18px}}
 @media(max-width:760px){.stats{grid-template-columns:1fr}h1{font-size:1.12rem}.card-pedido{padding:20px 16px}.num-pedido{right:14px;top:14px}.servico-banner{padding-right:90px;font-size:1rem}}
 
 #tela-bloqueio{position:fixed;inset:0;background:rgba(6,42,94,.97);display:flex;justify-content:center;align-items:center;z-index:2000;padding:18px}
@@ -163,6 +174,7 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
     <button class="btn-acao" id="btn-som" onclick="ativarSom()">🔔 ATIVAR SOM</button>
     <button class="btn-acao" id="btn-instalar" onclick="instalarPainel()">📱 INSTALAR PAINEL</button>
     <button class="btn-acao" onclick="fecharModais(); abrirRelatorio()">📋 RELATÓRIO NA TELA</button>
+    <button class="btn-acao" onclick="fecharModais(); abrirAcessos()">📊 ACESSOS AO SITE</button>
   </div>
   <h3 class="config-secao">Atendentes WhatsApp</h3>
   <p class="sub" id="configSubDistribuidoras">Cadastro completo de cada distribuidora: nome, CPF/CNPJ, telefone/WhatsApp, endereço completo e CEP. Se a mestre não escolher em 3 minutos, o pedido vai para a mais perto do CEP do cliente.</p>
@@ -172,6 +184,13 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
   <button class="btn-zap" style="width:100%" onclick="salvarConfig()">✅ SALVAR TUDO</button>
   <button class="btn-zap" style="width:100%;margin-top:10px;background:#c0392b;box-shadow:none" onclick="zerarTudo()">🚨 ZERAR PEDIDOS E CONTADOR</button>
   <button class="btn-zap" style="width:100%;margin-top:10px;background:#5b6b82;box-shadow:none" onclick="deslogarPainel()">🚪 DESLOGAR (SAIR DO PAINEL)</button>
+</div>
+<div id="modalAcessos">
+  <h3>📊 Acessos ao site</h3>
+  <p class="sub" id="acessosDesde">Quantas pessoas acessaram o site do cliente e quantos cliques teve.</p>
+  <div id="acessosConteudo"></div>
+  <button class="btn-zap" style="width:100%;margin-top:4px" onclick="carregarAcessos()">🔄 ATUALIZAR NÚMEROS</button>
+  <button class="btn-zap" style="width:100%;margin-top:8px;background:#5b6b82;box-shadow:none" onclick="fecharModais()">FECHAR</button>
 </div>
 <div id="modalRelatorio">
   <h3>📋 Relatório na tela</h3>
@@ -400,6 +419,8 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
             document.getElementById('modalConfig').style.display='none';
             const relatorio = document.getElementById('modalRelatorio');
             if (relatorio) relatorio.style.display='none';
+            const acessos = document.getElementById('modalAcessos');
+            if (acessos) acessos.style.display='none';
             document.getElementById('overlay').style.display='none';
         }
         function abrirConfig() {
@@ -1063,6 +1084,54 @@ main{padding-bottom:60px}.section-title{color:var(--navy);font-size:1.15rem;marg
             document.getElementById('modalRelatorio').style.display = 'block';
             document.getElementById('overlay').style.display = 'block';
             carregarRelatorioNuvem();
+        }
+
+
+        // --- Acessos e cliques do site do cliente (CONFIGS) ---
+        function blocoAcessos(titulo, p) {
+            p = p || {};
+            const numero = v => Number(v || 0).toLocaleString('pt-BR');
+            return '<div class="acessos-periodo"><h4>' + titulo + '</h4>' +
+                '<div class="acessos-grid">' +
+                '<div><b>' + numero(p.visitas) + '</b><span>visitas ao site</span></div>' +
+                '<div><b>' + numero(p.visitantes_unicos) + '</b><span>visitantes únicos (aprox.)</span></div>' +
+                '<div><b>' + numero(p.pedidos_finalizados) + '</b><span>pedidos finalizados</span></div>' +
+                '<div><b>' + numero(p.cliques_pedir_socorro) + '</b><span>cliques Pedir socorro</span></div>' +
+                '<div><b>' + numero(p.cliques_whatsapp) + '</b><span>cliques WhatsApp</span></div>' +
+                '<div><b>' + numero(p.cliques_ligar) + '</b><span>cliques Ligar</span></div>' +
+                '</div></div>';
+        }
+        async function carregarAcessos() {
+            const caixa = document.getElementById('acessosConteudo');
+            if (!senhaPainel) {
+                caixa.innerHTML = '<div class="relatorio-vazio">Entre no painel com internet para ver os acessos ao site.</div>';
+                return;
+            }
+            caixa.innerHTML = '<div class="relatorio-vazio">☁️ Carregando acessos ao site...</div>';
+            try {
+                const resp = await nuvem('/estatisticas');
+                if (!resp.ok) throw new Error('falhou');
+                const r = await resp.json();
+                const periodos = r.periodos || {};
+                const desde = document.getElementById('acessosDesde');
+                if (r.desde) {
+                    const partes = String(r.desde).split('-');
+                    desde.textContent = 'Contando desde ' + partes[2] + '/' + partes[1] + '/' + partes[0] +
+                        '. Visitantes únicos são aproximados e robôs podem inflar os números.';
+                }
+                caixa.innerHTML =
+                    blocoAcessos('📅 Hoje', periodos.hoje) +
+                    blocoAcessos('📅 Ontem', periodos.ontem) +
+                    blocoAcessos('📅 Últimos 7 dias', periodos.ultimos_7_dias) +
+                    blocoAcessos('📅 Últimos 30 dias', periodos.ultimos_30_dias);
+            } catch (e) {
+                caixa.innerHTML = '<div class="relatorio-vazio">Não consegui carregar os acessos agora. Confira a internet e toque em Atualizar números.</div>';
+            }
+        }
+        function abrirAcessos() {
+            document.getElementById('modalAcessos').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+            carregarAcessos();
         }
 
         atualizarTextosConfig();
